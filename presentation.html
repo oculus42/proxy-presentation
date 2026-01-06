@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Proxies - Interactive Presentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow: hidden;
+        }
+
+        .slides-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .slide {
+            min-width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            background: white;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .slide-content {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 30px;
+            color: #667eea;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 2.5em;
+            margin-bottom: 25px;
+            color: #764ba2;
+        }
+
+        h3 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            margin-top: 25px;
+            color: #667eea;
+        }
+
+        ul {
+            font-size: 1.3em;
+            line-height: 1.8;
+            margin-left: 40px;
+            margin-bottom: 20px;
+        }
+
+        li {
+            margin-bottom: 15px;
+        }
+
+        strong {
+            color: #764ba2;
+        }
+
+        pre {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #333;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 8px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(118, 75, 162, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .slide-number {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            font-size: 1.2em;
+            color: white;
+            background: rgba(102, 126, 234, 0.9);
+            padding: 10px 20px;
+            border-radius: 8px;
+            z-index: 1000;
+        }
+
+        .demo-output {
+            background: #2d2d2d;
+            color: #f8f8f8;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            min-height: 100px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .run-button {
+            margin-top: 10px;
+            background: #28a745;
+        }
+
+        .run-button:hover {
+            background: #218838;
+        }
+
+        .intro-slide {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .intro-slide h1 {
+            color: white;
+            font-size: 4em;
+        }
+
+        .intro-slide p {
+            font-size: 1.5em;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="slides-container" id="slidesContainer">
+        <!-- Slide 1: Title -->
+        <div class="slide intro-slide">
+            <div class="slide-content">
+                <h1>🔮 JavaScript Proxies</h1>
+                <p>Object Interception and Metaprogramming</p>
+<!--                <p style="margin-top: 40px; font-size: 1.2em;">Duration: 60 minutes</p>-->
+            </div>
+        </div>
+
+        <!-- Slide 2: Introduction -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Introduction</h2>
+                <h3>Welcome and Overview</h3>
+                <ul>
+                    <li><strong>What are Proxies?</strong> Objects that wrap other objects and intercept operations</li>
+                    <li><strong>Why they matter:</strong> Enable powerful metaprogramming patterns</li>
+                </ul>
+                <h3>Learning Objectives</h3>
+                <ul>
+                    <li>Understand Proxy basics and syntax</li>
+                    <li>Master common traps and use cases</li>
+                    <li>Build real-world applications with Proxies</li>
+                    <li>Recognize performance considerations</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: What are Proxies -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>What are JavaScript Proxies?</h2>
+                <ul>
+                    <li><strong>Definition:</strong> A Proxy wraps another object and intercepts operations performed on it</li>
+                    <li><strong>Basic Syntax:</strong> <code>new Proxy(target, handler)</code></li>
+                    <li><strong>Core Concepts:</strong>
+                        <ul>
+                            <li><strong>Target:</strong> The original object being proxied</li>
+                            <li><strong>Traps:</strong> Methods that intercept operations</li>
+                            <li><strong>Handler:</strong> Object containing trap methods</li>
+                        </ul>
+                    </li>
+                </ul>
+                <div class="highlight">
+                    <strong>Real-world Analogy:</strong> Think of a proxy as a security guard or intermediary that controls access to an object
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Proxy Traps Overview -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Proxy Traps Overview</h2>
+                <div class="two-column">
+                    <div>
+                        <h3>Common Traps</h3>
+                        <ul>
+                            <li><strong>get:</strong> Intercepts property access</li>
+                            <li><strong>set:</strong> Intercepts property assignment</li>
+                            <li><strong>has:</strong> Intercepts the <code>in</code> operator</li>
+                            <li><strong>deleteProperty:</strong> Intercepts deletion</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Advanced Traps</h3>
+                        <ul>
+                            <li><strong>apply:</strong> Intercepts function calls</li>
+                            <li><strong>construct:</strong> Intercepts <code>new</code> operator</li>
+                            <li>getPrototypeOf, setPrototypeOf</li>
+                            <li>isExtensible, preventExtensions</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Basic Proxy Demo 1 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Demo #1: Basic Get Trap</h2>
+                <pre><code>const user = {
+  name: 'Alice',
+  age: 25
+};
+
+const handler = {
+  get(target, property) {
+    console.log(`Accessing property: ${property}`);
+    return property in target ? target[property] : 'Property not found';
+  }
+};
+
+const proxyUser = new Proxy(user, handler);
+console.log(proxyUser.name);    // Logs access, returns 'Alice'
+console.log(proxyUser.email);   // Returns 'Property not found'</code></pre>
+                <button class="run-button" onclick="runDemo1()">Run Demo</button>
+                <div class="demo-output" id="demo1Output"></div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Basic Proxy Demo 2 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Demo #2: Validation with Set Trap</h2>
+                <pre><code>const user = { name: 'Alice', age: 25 };
+
+const handler = {
+  set(target, property, value) {
+    if (property === 'age') {
+      if (typeof value !== 'number' || value < 0) {
+        throw new TypeError('Age must be a positive number');
+      }
+    }
+    target[property] = value;
+    return true;  // Must return true for successful set
+  }
+};
+
+const proxyUser = new Proxy(user, handler);
+proxyUser.age = 30;   // Works fine
+proxyUser.age = -5;   // Throws TypeError!</code></pre>
+                <button class="run-button" onclick="runDemo2()">Run Demo</button>
+                <div class="demo-output" id="demo2Output"></div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Negative Array Indexing -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Demo #3: Python-Style Negative Indexing</h2>
+                <pre><code>const negativeArray = (array) => {
+  return new Proxy(array, {
+    get(target, property) {
+      const index = Number(property);
+      if (Number.isInteger(index) && index < 0) {
+        return target[target.length + index];
+      }
+      return target[property];
+    }
+  });
+};
+
+const arr = negativeArray([1, 2, 3, 4, 5]);
+console.log(arr[-1]);  // 5
+console.log(arr[-2]);  // 4
+console.log(arr[-5]);  // 1</code></pre>
+                <button class="run-button" onclick="runDemo3()">Run Demo</button>
+                <div class="demo-output" id="demo3Output"></div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Function Profiling -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Demo #4: Function Profiling</h2>
+                <pre><code>function createProfiledFunction(fn, name) {
+  return new Proxy(fn, {
+    apply(target, thisArg, argumentsList) {
+      const start = performance.now();
+      const result = target.apply(thisArg, argumentsList);
+      const end = performance.now();
+      console.log(`${name} took ${(end - start).toFixed(2)}ms`);
+      return result;
+    }
+  });
+}
+
+const slowFunction = createProfiledFunction(() => {
+  let sum = 0;
+  for (let i = 0; i < 1000000; i++) sum += i;
+  return sum;
+}, 'slowFunction');
+
+slowFunction();  // Logs execution time</code></pre>
+                <button class="run-button" onclick="runDemo4()">Run Demo</button>
+                <div class="demo-output" id="demo4Output"></div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Private Properties -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Demo #5: Private Properties</h2>
+                <pre><code>function createSecureObject(target) {
+  return new Proxy(target, {
+    get(target, property) {
+      if (property.startsWith('_')) {
+        throw new Error(`Cannot access private property: ${property}`);
+      }
+      return target[property];
+    },
+    set(target, property, value) {
+      if (property.startsWith('_')) {
+        throw new Error(`Cannot set private property: ${property}`);
+      }
+      target[property] = value;
+      return true;
+    }
+  });
+}
+
+const obj = createSecureObject({ name: 'Alice', _secret: '123' });
+console.log(obj.name);     // Works
+console.log(obj._secret);  // Error!</code></pre>
+                <button class="run-button" onclick="runDemo5()">Run Demo</button>
+                <div class="demo-output" id="demo5Output"></div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Reactive Data Binding -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Demo #6: Simple Reactive System</h2>
+                <pre><code>function reactive(target, callback) {
+  return new Proxy(target, {
+    set(target, property, value) {
+      const oldValue = target[property];
+      target[property] = value;
+      callback(property, oldValue, value);
+      return true;
+    }
+  });
+}
+
+const state = reactive({ count: 0 }, (prop, oldVal, newVal) => {
+  console.log(`${prop} changed: ${oldVal} → ${newVal}`);
+});
+
+state.count = 1;  // Logs: "count changed: 0 → 1"
+state.count = 5;  // Logs: "count changed: 1 → 5"</code></pre>
+                <button class="run-button" onclick="runDemo6()">Run Demo</button>
+                <div class="demo-output" id="demo6Output"></div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Reflect API -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Proxy vs Reflect API</h2>
+                <ul>
+                    <li><strong>What is Reflect?</strong> Built-in object with methods for interceptable JavaScript operations</li>
+                    <li><strong>Why use Reflect with Proxy?</strong>
+                        <ul>
+                            <li>Ensures default behavior</li>
+                            <li>Proper receiver binding</li>
+                            <li>Cleaner, more maintainable code</li>
+                        </ul>
+                    </li>
+                </ul>
+                <pre><code>const handler = {
+  get(target, property, receiver) {
+    console.log(`Getting ${property}`);
+    // Use Reflect for default behavior
+    return Reflect.get(target, property, receiver);
+  },
+  set(target, property, value, receiver) {
+    console.log(`Setting ${property} to ${value}`);
+    return Reflect.set(target, property, value, receiver);
+  }
+};</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 12: Performance -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Performance Considerations</h2>
+                <ul>
+                    <li><strong>Overhead:</strong> Proxies add a small performance cost to each intercepted operation</li>
+                    <li><strong>When to use:</strong>
+                        <ul>
+                            <li>✅ Data validation and sanitization</li>
+                            <li>✅ Observable/reactive patterns</li>
+                            <li>✅ API mocking and testing</li>
+                            <li>✅ Access control and logging</li>
+                        </ul>
+                    </li>
+                    <li><strong>Optimization tips:</strong>
+                        <ul>
+                            <li>Cache Proxy objects</li>
+                            <li>Avoid unnecessary traps</li>
+                            <li>Use Reflect for default behavior</li>
+                            <li>Don't proxy performance-critical hot paths</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 13: Common Pitfalls -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Common Pitfalls and Debugging</h2>
+                <ul>
+                    <li><strong>Forgetting to return true from set trap:</strong> Causes silent failures in strict mode</li>
+                    <li><strong>Not handling all cases:</strong> Edge cases can break your proxy</li>
+                    <li><strong>Identity issues:</strong> Remember that <code>proxy !== target</code></li>
+                    <li><strong>Proxy revocation:</strong> Use <code>Proxy.revocable()</code> for temporary proxies</li>
+                </ul>
+                <pre><code>// Revocable Proxy Example
+const { proxy, revoke } = Proxy.revocable({}, {
+  get(target, property) {
+    return `Got ${property}`;
+  }
+});
+
+console.log(proxy.test);  // "Got test"
+revoke();                 // Revoke the proxy
+console.log(proxy.test);  // TypeError: Cannot perform 'get'</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 14: Real-World Applications -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Real-World Applications</h2>
+                <div class="two-column">
+                    <div>
+                        <h3>Frameworks & Libraries</h3>
+                        <ul>
+                            <li><strong>Vue 3:</strong> Reactive data system</li>
+                            <li><strong>MobX:</strong> Observable state</li>
+                            <li><strong>Immer:</strong> Immutable state updates</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Common Use Cases</h3>
+                        <ul>
+                            <li>Form validation</li>
+                            <li>API mocking for tests</li>
+                            <li>Access control systems</li>
+                            <li>Lazy loading properties</li>
+                            <li>Logging and debugging</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="highlight">
+                    <strong>Vue 3 Example:</strong> Vue's reactive() function uses Proxies to track dependencies and trigger re-renders when data changes.
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Key Takeaways -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Key Takeaways</h2>
+                <ul>
+                    <li>✨ <strong>Proxies enable powerful metaprogramming</strong> by intercepting object operations</li>
+                    <li>🎯 <strong>Common traps:</strong> get, set, has, deleteProperty, apply, construct</li>
+                    <li>🔄 <strong>Use with Reflect API</strong> for cleaner, more maintainable code</li>
+                    <li>⚡ <strong>Consider performance:</strong> Small overhead, but worth it for the right use cases</li>
+                    <li>🚀 <strong>Real-world usage:</strong> Vue 3, validation, mocking, access control</li>
+                    <li>⚠️ <strong>Watch out for:</strong> Return values in traps, identity issues, edge cases</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 16: Resources -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Resources and References</h2>
+                <ul>
+                    <li><strong>MDN Web Docs - Proxy:</strong><br>
+                        <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy" target="_blank">
+                            developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Proxy
+                        </a>
+                    </li>
+                    <li><strong>MDN Web Docs - Reflect:</strong><br>
+                        <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect" target="_blank">
+                            developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Reflect
+                        </a>
+                    </li>
+                    <li><strong>JavaScript.info:</strong><br>
+                        <a href="https://javascript.info/proxy" target="_blank">javascript.info/proxy</a>
+                    </li>
+                    <li><strong>ES6 Specification - Proxy Objects</strong></li>
+                </ul>
+                <div class="highlight" style="margin-top: 40px;">
+                    <strong>Challenge Exercise:</strong> Try creating a Proxy that implements a simple Observable pattern with subscribe/unsubscribe functionality!
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: Q&A -->
+        <div class="slide intro-slide">
+            <div class="slide-content">
+                <h1>Questions & Answers</h1>
+                <p style="margin-top: 40px;">Thank you for attending!</p>
+                <p style="margin-top: 20px; font-size: 1.2em;">🔮 Happy Proxying! 🚀</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-number" id="slideNumber">1 / 17</div>
+
+    <div class="controls">
+        <button id="prevBtn" onclick="previousSlide()">← Previous</button>
+        <button id="nextBtn" onclick="nextSlide()">Next →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function updateSlidePosition() {
+            const container = document.getElementById('slidesContainer');
+            container.style.transform = `translateX(-${currentSlide * 100}vw)`;
+            document.getElementById('slideNumber').textContent = `${currentSlide + 1} / ${totalSlides}`;
+
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlidePosition();
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlidePosition();
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                previousSlide();
+            }
+        });
+
+        // Demo functions
+        function clearOutput(id) {
+            document.getElementById(id).textContent = '';
+        }
+
+        function appendOutput(id, text) {
+            const output = document.getElementById(id);
+            output.textContent += text + '\n';
+        }
+
+        function runDemo1() {
+            clearOutput('demo1Output');
+            const user = { name: 'Alice', age: 25 };
+            const handler = {
+                get(target, property) {
+                    appendOutput('demo1Output', `Accessing property: ${property}`);
+                    return property in target ? target[property] : 'Property not found';
+                }
+            };
+            const proxyUser = new Proxy(user, handler);
+
+            appendOutput('demo1Output', `proxyUser.name = ${proxyUser.name}`);
+            appendOutput('demo1Output', `proxyUser.email = ${proxyUser.email}`);
+            appendOutput('demo1Output', `proxyUser.age = ${proxyUser.age}`);
+        }
+
+        function runDemo2() {
+            clearOutput('demo2Output');
+            const user = { name: 'Alice', age: 25 };
+            const handler = {
+                set(target, property, value) {
+                    if (property === 'age') {
+                        if (typeof value !== 'number' || value < 0) {
+                            appendOutput('demo2Output', `❌ Error: Age must be a positive number (tried to set ${value})`);
+                            return false;
+                        }
+                    }
+                    target[property] = value;
+                    appendOutput('demo2Output', `✅ Set ${property} = ${value}`);
+                    return true;
+                }
+            };
+            const proxyUser = new Proxy(user, handler);
+
+            proxyUser.age = 30;
+            proxyUser.age = -5;
+            proxyUser.name = 'Bob';
+        }
+
+        function runDemo3() {
+            clearOutput('demo3Output');
+            const negativeArray = (array) => {
+                return new Proxy(array, {
+                    get(target, property) {
+                        const index = Number(property);
+                        if (Number.isInteger(index) && index < 0) {
+                            return target[target.length + index];
+                        }
+                        return target[property];
+                    }
+                });
+            };
+
+            const arr = negativeArray([1, 2, 3, 4, 5]);
+            appendOutput('demo3Output', `Array: [1, 2, 3, 4, 5]`);
+            appendOutput('demo3Output', `arr[-1] = ${arr[-1]}`);
+            appendOutput('demo3Output', `arr[-2] = ${arr[-2]}`);
+            appendOutput('demo3Output', `arr[-5] = ${arr[-5]}`);
+            appendOutput('demo3Output', `arr[0] = ${arr[0]}`);
+        }
+
+        function runDemo4() {
+            clearOutput('demo4Output');
+            function createProfiledFunction(fn, name) {
+                return new Proxy(fn, {
+                    apply(target, thisArg, argumentsList) {
+                        const start = performance.now();
+                        const result = target.apply(thisArg, argumentsList);
+                        const end = performance.now();
+                        appendOutput('demo4Output', `⏱️  ${name} took ${(end - start).toFixed(2)}ms`);
+                        return result;
+                    }
+                });
+            }
+
+            const slowFunction = createProfiledFunction(() => {
+                let sum = 0;
+                for (let i = 0; i < 1000000; i++) sum += i;
+                return sum;
+            }, 'slowFunction');
+
+            const result = slowFunction();
+            appendOutput('demo4Output', `Result: ${result}`);
+
+            const fastFunction = createProfiledFunction(() => {
+                return 42;
+            }, 'fastFunction');
+
+            fastFunction();
+        }
+
+        function runDemo5() {
+            clearOutput('demo5Output');
+            function createSecureObject(target) {
+                return new Proxy(target, {
+                    get(target, property) {
+                        if (typeof property === 'string' && property.startsWith('_')) {
+                            appendOutput('demo5Output', `❌ Error: Cannot access private property: ${property}`);
+                            return undefined;
+                        }
+                        return target[property];
+                    },
+                    set(target, property, value) {
+                        if (typeof property === 'string' && property.startsWith('_')) {
+                            appendOutput('demo5Output', `❌ Error: Cannot set private property: ${property}`);
+                            return false;
+                        }
+                        target[property] = value;
+                        appendOutput('demo5Output', `✅ Set ${property} = ${value}`);
+                        return true;
+                    }
+                });
+            }
+
+            const obj = createSecureObject({ name: 'Alice', _secret: '123' });
+            appendOutput('demo5Output', `obj.name = ${obj.name}`);
+            appendOutput('demo5Output', `obj._secret = ${obj._secret}`);
+            obj.age = 25;
+            obj._password = 'test';
+        }
+
+        function runDemo6() {
+            clearOutput('demo6Output');
+            function reactive(target, callback) {
+                return new Proxy(target, {
+                    set(target, property, value) {
+                        const oldValue = target[property];
+                        target[property] = value;
+                        callback(property, oldValue, value);
+                        return true;
+                    }
+                });
+            }
+
+            const state = reactive({ count: 0 }, (prop, oldVal, newVal) => {
+                appendOutput('demo6Output', `🔄 ${prop} changed: ${oldVal} → ${newVal}`);
+            });
+
+            state.count = 1;
+            state.count = 5;
+            state.count = 10;
+            state.name = 'Alice';
+        }
+
+        // Initialize
+        updateSlidePosition();
+    </script>
+</body>
+</html>
+

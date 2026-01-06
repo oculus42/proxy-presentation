@@ -1,0 +1,20 @@
+{
+  "name": "proxy-presentation",
+  "version": "1.0.0",
+  "description": "Interactive presentation on JavaScript Proxies with live code examples",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "demo": "node index.js",
+    "present": "open presentation.html",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "javascript",
+    "proxy",
+    "presentation",
+    "tutorial",
+    "es6"
+  ],
+  "private": true
+}
